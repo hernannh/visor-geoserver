@@ -219,6 +219,28 @@ El formato de `config.json` está descrito en `src/app/lib/schema/config.schema.
 completo y válido en `src/app/lib/schema/config.example.json`. Se puede editar a mano: el visor
 detecta el cambio por fecha de modificación y lo toma sin reiniciar.
 
+## Ideas para más adelante
+
+Nada de esto está implementado. Son las direcciones que pide el proyecto por donde está parado hoy.
+
+**Compartir la vista por URL.** Un visor institucional vive de poder mandar "mirá esto": qué capas,
+con qué opacidad, con qué filtro y en qué encuadre. Hoy no hay forma de transmitir un estado, y todo
+lo que haría falta ya vive en la sesión.
+
+**Comparar capas con una cortina.** Las fuentes de ortomosaicos del IGN publican sus capas por año.
+Poder deslizar una divisoria entre dos es la diferencia entre ver imágenes y compararlas.
+
+**Dimensión temporal.** Varias capas del IGN, sobre todo las de riesgo, publican dimensión TIME en su
+`GetCapabilities`, y hoy el visor la ignora. Un selector de fecha abriría ese conjunto entero.
+
+**Impresión y salida cartográfica.** Exportar baja el canvas como PNG, sin título, leyenda, escala ni
+norte, y un informe necesita eso. La composición de la leyenda ya está resuelta en el panel flotante.
+
+**Autenticación por OIDC.** Hoy `/admin` se protege con una única contraseña y no hay noción de
+usuario. Delegar la identidad en un proveedor externo es el paso natural para el escenario de
+organismo. Sería autenticación del panel, no configuración por persona: la organización de las capas
+es compartida y va a seguir siéndolo.
+
 ## Stack
 
 Next.js 16 (App Router), React 19, MapLibre GL 4, Turf para las mediciones, Ajv para validar el
