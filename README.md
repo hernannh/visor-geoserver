@@ -3,9 +3,13 @@
 Visor de capas WMS multi-servidor, hecho con Next.js y MapLibre GL. Se conecta a varios GeoServer
 (o a cualquier servidor WMS) al mismo tiempo, y cada capa referencia su servidor por `sourceId`.
 
-Está pensado para organismos y empresas: alguien despliega y administra, y el resto consume. La
-organización de las capas se arma una sola vez y la ven todos; lo que cada profesional prende,
-apaga o filtra queda en su navegador.
+Está pensado para organismos y empresas, donde alguien despliega y administra y el resto consume:
+la organización de las capas se arma una sola vez y la ven todos, y lo que cada profesional prende,
+apaga o filtra queda en su navegador. Ese mismo reparto sirve para quien trabaja solo. Un
+profesional independiente arma su propio visor sobre los servidores que ya usa, sin depender de un
+área de sistemas. Y un estudiante levanta el proyecto en su máquina y tiene delante, funcionando,
+WMS, GetCapabilities, GetFeatureInfo, CQL y el apilado de capas, con datos públicos reales en vez
+de un ejemplo de juguete.
 
 Viene con las fuentes públicas del IGN Argentina ya cargadas, así que se clona, se levanta y hay
 mapa desde el primer minuto.
@@ -41,7 +45,7 @@ servidor.
 Requisitos: Node.js 24 o superior.
 
 ```bash
-git clone <url-del-repo>
+git clone https://github.com/hernannh/visor-geoserver
 cd visor-geoserver
 npm install
 npm run dev
