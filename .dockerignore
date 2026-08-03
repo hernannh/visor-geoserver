@@ -12,6 +12,7 @@ data/*.corrupt
 .env.*.local
 
 *.md
+assets
 Dockerfile
 .dockerignore
 docker-compose.yml

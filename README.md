@@ -10,6 +10,32 @@ apaga o filtra queda en su navegador.
 Viene con las fuentes públicas del IGN Argentina ya cargadas, así que se clona, se levanta y hay
 mapa desde el primer minuto.
 
+## Capturas
+
+Panel de capas con las categorías temáticas anidadas. Cada categoría es un bloque del apilado: se
+pliega, se prende y apaga entera, y se mueve completa.
+
+![Panel de capas del visor, con las categorías Límites administrativos, Recursos Hídricos y Suelos y vegetación desplegadas sobre el mapa del noroeste argentino](assets/01-panel-de-capas.png)
+
+Leyenda cartográfica de todas las capas visibles, sobre el mapa y agrupada por categoría, en el mismo
+orden en que se dibujan.
+
+![Panel flotante de leyenda con la simbología de las ocho capas visibles agrupada por categoría](assets/02-leyenda.png)
+
+Catálogo por GetCapabilities, con buscador que cruza todas las fuentes a la vez.
+
+![Catálogo de capas filtrando por la palabra hidro, con resultados de las fuentes IGN WMS e IGN Riesgo de desastres](assets/03-catalogo.png)
+
+31 mapas base agrupados por propósito: callejeros, satelitales, topográficos, oscuros, de relieve y
+los del IGN Argentina. Cada profesional elige la base sobre la que necesita trabajar.
+
+![Listado de mapas base agrupados por propósito, con los grupos Callejero, Satélite y Topográfico a la vista](assets/04-mapas-base.png)
+
+Administración: alta de fuentes, capas y mapas base, con prueba de conexión real contra cada
+servidor.
+
+![Pantalla de administración con las cinco fuentes del IGN cargadas y el resultado de probar la conexión](assets/05-administracion.png)
+
 ## Arrancar
 
 Requisitos: Node.js 24 o superior.
