@@ -1,0 +1,130 @@
+{
+  "version": "1.0.0",
+  "meta": {
+    "title": "Visor GeoServer Arteclab",
+    "description": "Visor agnóstico: consume capas WMS del GeoServer propio y de servidores públicos en simultáneo."
+  },
+
+  "map": {
+    "center": [-17.05, -68.1066],
+    "zoom": 10,
+    "minZoom": 5,
+    "maxZoom": 19,
+    "crs": "EPSG:3857"
+  },
+
+  "sources": [
+    {
+      "id": "interno",
+      "label": "GeoServer Arteclab",
+      "type": "geoserver",
+      "url": "http://localhost:8080/geoserver/wms",
+      "workspace": "bolivia_curso",
+      "wmsVersion": "1.1.0",
+      "format": "image/png",
+      "useProxy": false,
+      "auth": { "type": "none" }
+    },
+    {
+      "id": "publico-humedad",
+      "label": "Humedad de suelo (servidor público)",
+      "type": "geoserver",
+      "url": "https://servidor-publico.org/geoserver/wms",
+      "workspace": "soil",
+      "wmsVersion": "1.1.0",
+      "format": "image/png",
+      "useProxy": true,
+      "auth": { "type": "none" }
+    }
+  ],
+
+  "baseLayers": [
+    { "id": "osm", "name": "OpenStreetMap", "type": "osm", "url": "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", "active": true, "attribution": "© OpenStreetMap", "maxZoom": 19 },
+    { "id": "carto-light", "name": "CartoDB Light", "type": "cartodb", "cartoType": "positron", "attribution": "© OpenStreetMap, © CARTO", "maxZoom": 19 },
+    { "id": "google-sat", "name": "Google Satellite", "type": "google", "googleType": "satellite", "maxZoom": 20 },
+    { "id": "usgs", "name": "USGS Imagery", "type": "usgs", "maxZoom": 18 },
+    { "id": "ign-argenmap", "name": "IGN Argenmap (Malvinas Argentinas)", "type": "tile", "url": "https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG:3857@png/{z}/{x}/{y}.png", "tms": true, "attribution": "© IGN Argentina - Argenmap", "maxZoom": 18 }
+  ],
+
+  "layers": [
+    {
+      "id": "centroides",
+      "name": "Centroides Municipales",
+      "layer": "mv_centroides",
+      "sourceId": "interno",
+      "group": "Administrativo",
+      "description": "Puntos centrales de municipios.",
+      "visible": true,
+      "opacity": 0.9,
+      "minZoom": 7,
+      "queryable": true,
+      "format": "image/png",
+      "transparent": true,
+      "cqlFilter": null,
+      "zIndex": 20,
+      "legend": { "enabled": true }
+    },
+    {
+      "id": "altiplano",
+      "name": "Regiones - Altiplano",
+      "layer": "altiplano_vista",
+      "sourceId": "interno",
+      "group": "Administrativo",
+      "description": "División administrativa altiplano.",
+      "visible": false,
+      "opacity": 0.6,
+      "minZoom": 5,
+      "queryable": true,
+      "cqlFilter": null,
+      "zIndex": 10,
+      "legend": { "enabled": true }
+    },
+    {
+      "id": "humedad-suelo",
+      "name": "Humedad de suelo (interpolada)",
+      "layer": "soil_moisture",
+      "sourceId": "publico-humedad",
+      "workspace": "soil",
+      "group": "Externo / público",
+      "description": "Capa de humedad de suelo publicada por un servidor GeoServer externo. Se superpone a los puntos propios para comparación visual.",
+      "visible": true,
+      "opacity": 0.7,
+      "minZoom": 4,
+      "queryable": true,
+      "format": "image/png",
+      "transparent": true,
+      "cqlFilter": null,
+      "style": "moisture_ramp",
+      "zIndex": 5,
+      "legend": { "enabled": true, "scaleDependent": true }
+    }
+  ],
+
+  "tools": {
+    "layerControl": { "enabled": true, "options": { "collapsed": false, "groups": true, "opacitySlider": true, "zoomIndicator": true } },
+    "zoom": { "enabled": true, "options": { "fullExtent": true } },
+    "scale": { "enabled": true, "options": { "metric": true, "imperial": false } },
+    "attribution": { "enabled": true },
+    "coordinates": { "enabled": true, "options": { "copyOnClick": true } },
+    "featureInfo": { "enabled": true, "options": { "infoFormat": "application/json", "maxFeatures": 5 } },
+    "legend": { "enabled": true, "options": { "dynamic": true } },
+    "measure": { "enabled": true, "options": { "primaryLengthUnit": "kilometers", "primaryAreaUnit": "hectares" } },
+    "draw": { "enabled": true, "options": { "shapes": ["point", "polyline", "polygon"] } },
+    "search": { "enabled": true, "options": { "provider": "nominatim" } },
+    "geolocation": { "enabled": true },
+    "fullscreen": { "enabled": true },
+    "export": { "enabled": true, "options": { "formats": ["png", "pdf"] } },
+    "print": { "enabled": false },
+    "brightness": { "enabled": true },
+    "cqlFilter": { "enabled": true },
+    "share": { "enabled": true, "options": { "viaUrl": true } },
+    "theme": { "enabled": true, "options": { "default": "light" } },
+    "sidebar": { "enabled": true, "options": { "collapsible": true, "defaultOpen": true } }
+  },
+
+  "filterPresets": [
+    { "name": "Todos", "cql": null },
+    { "name": "Población > 50k", "cql": "poblacion > 50000" },
+    { "name": "Área > 1000 km²", "cql": "area_km2 > 1000" }
+  ]
+}

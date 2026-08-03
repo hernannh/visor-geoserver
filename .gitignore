@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+
+data/config.json
+data/config.backup.json
+data/*.corrupt
+
+.env
+.env.local
+.env.*.local
+
+visor-data/
+*.log
+.DS_Store

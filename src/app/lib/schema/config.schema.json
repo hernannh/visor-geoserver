@@ -1,0 +1,281 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://arteclab/visor/config.schema.json",
+  "title": "Visor GeoServer - Configuración multi-servidor",
+  "description": "Esquema de la configuración del visor. Diseñado para ser agnóstico: consume capas WMS de N servidores GeoServer distintos (propios y públicos) en simultáneo. El visor solo visualiza; la edición de datos queda en GeoServer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "meta", "map", "sources", "baseLayers", "layers", "tools"],
+
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Versión semver del esquema de configuración. Permite migraciones controladas del config."
+    },
+
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "Título del visor mostrado en la UI." },
+        "description": { "type": "string" },
+        "logo": { "type": "string", "format": "uri-reference" }
+      }
+    },
+
+    "map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["center", "zoom"],
+      "properties": {
+        "center": {
+          "$ref": "#/$defs/latLng",
+          "description": "Centro inicial. Orden Leaflet [lat, lng] - NO [lng, lat]."
+        },
+        "zoom": { "type": "number", "minimum": 0, "maximum": 22 },
+        "minZoom": { "type": "number", "minimum": 0, "maximum": 22, "default": 0 },
+        "maxZoom": { "type": "number", "minimum": 0, "maximum": 22, "default": 19 },
+        "maxBounds": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/latLng" },
+          "description": "Restringe el paneo: [[southWest], [northEast]]."
+        },
+        "crs": { "type": "string", "default": "EPSG:3857" }
+      }
+    },
+
+    "sources": {
+      "type": "array",
+      "minItems": 0,
+      "description": "Catálogo de servidores GeoServer/WMS. Agnóstico: agregá cuantos quieras. Puede iniciar vacío y cargarse desde /admin; cada capa referencia uno por 'sourceId'.",
+      "items": { "$ref": "#/$defs/source" }
+    },
+
+    "baseLayers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/baseLayer" }
+    },
+
+    "layers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/wmsLayer" }
+    },
+
+    "tools": { "$ref": "#/$defs/tools" },
+
+    "filterPresets": {
+      "type": "array",
+      "description": "CQL predefinidos reutilizables desde el panel de filtros. Opcional.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "cql": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "latLng": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": [
+        { "type": "number", "minimum": -90, "maximum": 90 },
+        { "type": "number", "minimum": -180, "maximum": 180 }
+      ],
+      "description": "[latitud, longitud] en grados decimales."
+    },
+
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Identificador estable. Referenciado por layers[].sourceId y baseLayers[].sourceId."
+        },
+        "label": { "type": "string", "minLength": 1, "description": "Etiqueta legible en la UI." },
+        "type": { "enum": ["geoserver", "wms"], "default": "geoserver" },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint WMS. Para GeoServer: https://host/geoserver/wms . La validez real se confirma con 'Probar conexión' (GetCapabilities) en la GUI."
+        },
+        "workspace": { "type": "string", "description": "Workspace por defecto del servidor. Lo usa una capa si no define el suyo." },
+        "wmsVersion": { "enum": ["1.1.0", "1.1.1", "1.3.0"], "default": "1.1.0" },
+        "format": {
+          "enum": ["image/png", "image/png8", "image/jpeg", "image/gif"],
+          "default": "image/png",
+          "description": "Formato por defecto para GetMap de este servidor."
+        },
+        "useProxy": {
+          "type": "boolean",
+          "default": false,
+          "description": "Si true, el visor enruta GetCapabilities/GetFeatureInfo por el proxy del backend (CORS o credenciales). GetMap sigue yendo directo (es imagen)."
+        },
+        "auth": { "$ref": "#/$defs/auth" }
+      }
+    },
+
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "description": "SEGURIDAD: las credenciales viven SOLO en el backend. El config servido al navegador debe traer auth.type='none' o el objeto redactado; el proxy reinyecta las credenciales.",
+      "properties": {
+        "type": { "enum": ["none", "basic", "apikey", "bearer"] },
+        "username": { "type": "string", "minLength": 1 },
+        "password": { "type": "string" },
+        "token": { "type": "string" },
+        "header": { "type": "string", "default": "X-API-Key" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "basic" } } },
+          "then": {
+            "required": ["username", "password"],
+            "properties": {
+              "username": { "type": "string", "minLength": 1 },
+              "password": { "type": "string" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "apikey" } } },
+          "then": {
+            "required": ["token", "header"],
+            "properties": {
+              "token": { "type": "string" },
+              "header": { "type": "string", "default": "X-API-Key" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "bearer" } } },
+          "then": {
+            "required": ["token"],
+            "properties": { "token": { "type": "string" } }
+          }
+        }
+      ]
+    },
+
+    "baseLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["osm", "google", "cartodb", "usgs", "wms", "tile"] },
+        "active": { "type": "boolean", "default": false, "description": "Solo una baseLayer debe tener active=true." },
+        "url": { "type": "string", "description": "URL de tiles; admite placeholders de Leaflet {s},{z},{x},{y},{r}. No se usa format uri porque esos caracteres no son un URI estricto." },
+        "attribution": { "type": "string" },
+        "category": { "type": "string", "description": "Agrupa la capa base en el selector del visor. Si falta, se resuelve por id contra el catálogo de lib/basemaps.js." },
+        "maxZoom": { "type": "integer", "minimum": 0, "maximum": 22 },
+        "subdomains": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "tms": { "type": "boolean", "default": false, "description": "Para type='tile': invierte el eje Y (servicios TMS, ej. IGN Argenmap)." },
+        "googleType": { "enum": ["satellite", "hybrid", "roadmap", "terrain"] },
+        "cartoType": { "enum": ["positron", "darkmatter", "voyager"] },
+        "sourceId": { "type": "string", "description": "Para type='wms': referencia a un source del catálogo." },
+        "workspace": { "type": "string" },
+        "layer": { "type": "string", "description": "Para type='wms': nombre de la capa." }
+      }
+    },
+
+    "wmsLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "layer", "sourceId"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "description": "Etiqueta legible en el árbol de capas." },
+        "layer": { "type": "string", "minLength": 1, "description": "Nombre técnico de la capa en GeoServer (para GetMap)." },
+        "sourceId": { "type": "string", "description": "Debe existir en sources[].id (integridad referencial validada en runtime/backend)." },
+        "workspace": { "type": "string", "description": "Workspace de la capa. Si se omite, usa source.workspace." },
+        "group": { "type": "string", "description": "Carpeta jerárquica en el árbol de capas." },
+        "description": { "type": "string" },
+        "visible": { "type": "boolean", "default": false },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 },
+        "minZoom": { "type": "integer", "minimum": 0, "maximum": 22 },
+        "maxZoom": { "type": "integer", "minimum": 0, "maximum": 22 },
+        "queryable": { "type": "boolean", "default": true, "description": "Habilita GetFeatureInfo al click." },
+        "format": {
+          "enum": ["image/png", "image/png8", "image/jpeg", "image/gif"],
+          "default": "image/png"
+        },
+        "transparent": { "type": "boolean", "default": true },
+        "srs": { "type": "string", "default": "EPSG:3857" },
+        "cqlFilter": {
+          "type": ["string", "null"],
+          "description": "Filtro CQL inicial. La validez de sintaxis se prueba contra GeoServer (no la hace JSON Schema)."
+        },
+        "style": { "type": "string", "description": "Nombre de estilo SLD publicado en GeoServer." },
+        "zIndex": { "type": "integer", "default": 0, "description": "Orden de apilamiento (mayor = encima)." },
+        "legend": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean", "default": true },
+            "graphicFormat": { "type": "string", "default": "image/png" },
+            "scaleDependent": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Herramientas de visualización del visor. Cada herramienta admite { enabled, options }.",
+      "properties": {
+        "layerControl": { "$ref": "#/$defs/tool", "description": "Árbol jerárquico de capas con checkboxes, agrupado, slider de opacidad e indicador de zoom mínimo." },
+        "zoom": { "$ref": "#/$defs/tool", "description": "Zoom in/out + extensión total (full extent)." },
+        "scale": { "$ref": "#/$defs/tool", "description": "Escala gráfica dinámica (métrica/imperial)." },
+        "attribution": { "$ref": "#/$defs/tool", "description": "Atribuciones de capas y Leaflet." },
+        "coordinates": { "$ref": "#/$defs/tool", "description": "Coordenadas en cursor; click para copiar lat/lon." },
+        "featureInfo": { "$ref": "#/$defs/tool", "description": "GetFeatureInfo al click en el mapa (popup con atributos)." },
+        "legend": { "$ref": "#/$defs/tool", "description": "Leyenda dinámica desde GetLegendGraphic de GeoServer." },
+        "measure": { "$ref": "#/$defs/tool", "description": "Medición de distancias y áreas." },
+        "draw": { "$ref": "#/$defs/tool", "description": "Dibujo de puntos, líneas y polígonos sobre el mapa." },
+        "search": { "$ref": "#/$defs/tool", "description": "Geocodificación (por defecto Nominatim)." },
+        "geolocation": { "$ref": "#/$defs/tool", "description": "Centra el mapa en la ubicación del usuario." },
+        "fullscreen": { "$ref": "#/$defs/tool", "description": "Pantalla completa." },
+        "export": { "$ref": "#/$defs/tool", "description": "Exporta el mapa como PNG/PDF (requiere CORS en capas para captura fiel)." },
+        "print": { "$ref": "#/$defs/tool", "description": "Impresión del mapa." },
+        "brightness": { "$ref": "#/$defs/tool", "description": "Ajuste de brillo/contraste por capa (filtros CSS)." },
+        "cqlFilter": { "$ref": "#/$defs/tool", "description": "Panel de filtros CQL: selector de capa, presets y CQL personalizado." },
+        "share": { "$ref": "#/$defs/tool", "description": "Comparte la vista actual por URL (capas, zoom, centro, filtro)." },
+        "theme": { "$ref": "#/$defs/tool", "description": "Selector de tema claro/oscuro (con persistencia)." },
+        "sidebar": { "$ref": "#/$defs/tool", "description": "Panel lateral colapsable que agrupa los controles." }
+      }
+    },
+
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean", "default": false },
+        "options": { "type": "object", "additionalProperties": true }
+      }
+    }
+  }
+}

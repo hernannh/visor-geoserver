@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+data
+.env
+.env.local
+.env.*.local
+*.md
+Dockerfile
+.dockerignore
+docker-compose.yml
+visor-data
