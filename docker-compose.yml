@@ -1,0 +1,16 @@
+services:
+  visor:
+    build: .
+    image: visor-geoserver:latest
+    container_name: visor-geoserver
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?definir ADMIN_PASSWORD en .env, sin ella /admin responde 401}
+    volumes:
+      - visor-data:/app/data
+
+volumes:
+  visor-data:

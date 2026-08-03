@@ -12,7 +12,7 @@ mapa desde el primer minuto.
 
 ## Arrancar
 
-Requisitos: Node.js 20 o superior.
+Requisitos: Node.js 24 o superior.
 
 ```bash
 git clone <url-del-repo>
@@ -48,6 +48,34 @@ abierto. En desarrollo no hace falta, el panel está abierto para no estorbar.
 |---|---|---|
 | `ADMIN_USER` | Usuario del Basic Auth de `/admin` | `admin` |
 | `ADMIN_PASSWORD` | Clave del Basic Auth. Sin ella, `/admin` devuelve 401 en producción | sin valor |
+
+### Docker
+
+```bash
+cp .env.example .env      # y poner una ADMIN_PASSWORD
+docker compose up -d --build
+```
+
+El visor queda en http://localhost:3000 (o el `PORT` que se defina en el `.env`). El compose se niega
+a arrancar si falta `ADMIN_PASSWORD`, para no dejar `/admin` abierto por olvido.
+
+La imagen es multi-stage sobre `node:24-alpine`, aprovecha el `output: "standalone"` de Next para
+copiar solo el server y sus dependencias reales, corre como el usuario `node` sin privilegios y trae
+un healthcheck contra `/api/config`. Pesa alrededor de 200 MB.
+
+`data/` va en un volumen (`visor-data`), que es donde vive `config.json` con lo que se cargue desde
+`/admin`. La imagen trae `config.default.json`, así que un volumen nuevo se siembra solo en el primer
+arranque. Para empezar de cero, borrar el volumen.
+
+Sin `docker compose`, a mano:
+
+```bash
+docker build -t visor-geoserver .
+docker run -d --name visor-geoserver -p 3000:3000 \
+  -e ADMIN_PASSWORD=una-clave-larga \
+  -v visor-data:/app/data \
+  visor-geoserver
+```
 
 ## Qué hace
 
@@ -140,6 +168,8 @@ src/app
   lib/schema/           JSON Schema del config y un ejemplo válido
 src/proxy.js            Basic Auth de /admin y de las APIs de escritura
 data/config.default.json  config con el que arranca una instalación nueva
+Dockerfile              build multi-stage sobre node:24-alpine
+docker-compose.yml      el stack completo, con el volumen de data
 ```
 
 Los tiles no se piden directo al servidor remoto sino a `/api/tile`, que traduce cada tile XYZ a un
