@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "meta": {
-    "title": "Visor GeoServer Arteclab",
+    "title": "Visor GeoServer",
     "description": "Visor agnóstico: consume capas WMS del GeoServer propio y de servidores públicos en simultáneo."
   },
 
@@ -16,10 +16,10 @@
   "sources": [
     {
       "id": "interno",
-      "label": "GeoServer Arteclab",
+      "label": "GeoServer propio",
       "type": "geoserver",
       "url": "http://localhost:8080/geoserver/wms",
-      "workspace": "bolivia_curso",
+      "workspace": "mi_workspace",
       "wmsVersion": "1.1.0",
       "format": "image/png",
       "useProxy": false,

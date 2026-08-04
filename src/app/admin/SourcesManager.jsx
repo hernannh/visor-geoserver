@@ -147,7 +147,7 @@ export default function SourcesManager() {
             <div className="row">
               <div className="field">
                 <label>Workspace</label>
-                <input value={form.workspace} onChange={(e) => set("workspace", e.target.value)} placeholder="bolivia_curso" />
+                <input value={form.workspace} onChange={(e) => set("workspace", e.target.value)} placeholder="mi_workspace" />
               </div>
               <div className="field">
                 <label>Versión WMS</label>

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://arteclab/visor/config.schema.json",
+  "$id": "https://raw.githubusercontent.com/hernannh/visor-geoserver/main/src/app/lib/schema/config.schema.json",
   "title": "Visor GeoServer - Configuración multi-servidor",
   "description": "Esquema de la configuración del visor. Diseñado para ser agnóstico: consume capas WMS de N servidores GeoServer distintos (propios y públicos) en simultáneo. El visor solo visualiza; la edición de datos queda en GeoServer.",
   "type": "object",
